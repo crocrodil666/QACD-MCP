@@ -273,6 +273,21 @@ mcp.qaclab.fun {
 }
 ```
 
+**Shape B — no box at all.** `www.qaclab.fun` is itself a Render service
+(`quantumagenticcyberneticlab.onrender.com`), so the lab can live beside it as
+its own service. That is what is deployed: `qacd-mcp` holds the custom domain
+`mcp.qaclab.fun` and needs exactly one DNS record at the zone that serves
+`qaclab.fun`:
+
+```dns
+mcp  CNAME  qacd-mcp.onrender.com
+```
+
+Until that record is added, point clients at the Render hostname:
+`https://qacd-mcp.onrender.com/mcp` (already answering `initialize`). Do not
+proxy MCP through the site's Flask app — `gunicorn app:app` runs sync workers,
+and a streamable-HTTP request would pin one until the client disconnects.
+
 If it must live under the existing site instead of a subdomain:
 
 ```caddyfile
