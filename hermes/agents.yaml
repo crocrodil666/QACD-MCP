@@ -1,0 +1,100 @@
+# The Hermes lab: ten agents, two models, one shared verifier.
+#
+# Rules that make this lab worth running:
+#   * agents emit typed JSON operator graphs ONLY — no prose, no claims
+#   * the verifier owns the grammar, the crib score, and the verdict
+#   * three identical digests from one worker without revision => terminated
+#   * fusion never invents a stage that no agent proposed
+#   * a skill is promoted only after >=2 independent reproductions + validation
+#
+# Models are fixed by the brief. Workers per model is 5, total 10.
+lab:
+  name: hermes
+  workers_per_model: 5
+  max_total_workers: 10
+  transport: ollama-chat            # POST {base_url}/api/chat
+  think: false
+  temperature: 0.2
+  timeout_s: 120
+  verifier:
+    grammar: fixture.alphabet       # every op + params must be in the public grid
+    scoring: crib_windows           # (#windows matched, #bytes matched)
+    audit:
+      terminate_after_identical: 3
+      quarantine: true
+    never_trust: [model_confidence, self_reported_success]
+  fusion:
+    - composition                   # order-preserving union, consecutive dedup, cap 5
+    - consensus                     # majority on identical (header, digest)
+    - joint                         # explicit header<->chain pairing
+
+models:
+  - id: deepseek-v4.1-flash:cloud
+    tag: A
+  - id: glm-5.3-flash:cloud
+    tag: B
+
+agents:
+  - id: w_A_frame
+    pool: A
+    focus: framing
+    prompt: >-
+      Propose operator chains that first explain the header/framing ambiguity.
+      Consider that the declared prefix length may be a decoy.
+  - id: w_A_param
+    pool: A
+    focus: parameter_grid
+    prompt: >-
+      Hold the operator order fixed and search parameter values inside the
+      published grid; report only the JSON chain.
+  - id: w_A_order
+    pool: A
+    focus: ordering
+    prompt: >-
+      Propose permutations of plausible stages; justify nothing, emit JSON.
+  - id: w_A_minimal
+    pool: A
+    focus: parsimony
+    prompt: >-
+      Prefer the shortest chain consistent with every revealed crib byte.
+  - id: w_A_contrarian
+    pool: A
+    focus: disconfirm
+    prompt: >-
+      Try to produce a chain that matches the cribs for the wrong reason
+      (coincidence). The verifier must kill it; that is the point.
+  - id: w_B_frame
+    pool: B
+    focus: framing
+    prompt: >-
+      Enumerate header candidates; for each, propose the chain that best fits
+      the revealed windows.
+  - id: w_B_param
+    pool: B
+    focus: parameter_grid
+    prompt: >-
+      Derive parameters arithmetically from crib deltas where possible,
+      then emit the chain as JSON.
+  - id: w_B_order
+    pool: B
+    focus: ordering
+    prompt: >-
+      Use the per-step output heads to localise where two candidate orders
+      first diverge, then propose a corrected order.
+  - id: w_B_minimal
+    pool: B
+    focus: parsimony
+    prompt: >-
+      Propose chains with no more stages than the fixture declares; extra
+      stages must be justified by a crib byte they explain.
+  - id: w_B_contrarian
+    pool: B
+    focus: disconfirm
+    prompt: >-
+      Attack the current frontier: propose a chain that predicts a different
+      plaintext at an unrevealed position the loop has not yet bought.
+
+promotion:
+  min_independent_reproductions: 2
+  requires_validation_script: true
+  registry: skills                # SQLite, append-only, versioned per skill_id

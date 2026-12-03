@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: qacd-mcp
+    runtime: python
+    plan: starter
+    region: frankfurt
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: python -m qacd.server
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: QACD_DATA_DIR
+        value: /var/data
+      - key: QACD_MCP_PATH
+        value: /mcp
+      - key: QACD_TRANSPORT
+        value: streamable-http
+      - key: QACD_STATELESS
+        value: "1"
+      - key: WORKERS_PER_MODEL
+        value: "5"
+      - key: MODEL_A
+        value: deepseek-v4.1-flash:cloud
+      - key: MODEL_B
+        value: glm-5.3-flash:cloud
+      - key: OLLAMA_BASE_URL
+        value: https://ollama.com
+      - key: OLLAMA_API_KEY
+        sync: false          # set in the Render dashboard, never in git
+    disk:
+      name: qacd-data
+      mountPath: /var/data   # SQLite board + skill registry live here
+      sizeGB: 1

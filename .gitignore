@@ -1,0 +1,38 @@
+# runtime data (SQLite board, rust build cache)
+data/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# rust
+target/
+Cargo.lock
+
+# secrets — never commit
+.env
+.env.local
+*.pem
+*.key
+id_ed25519*
+
+# scratch / probe artefacts
+_probe*
+_dbg*
+_patch*
+_test*.txt
+_tb.txt
+_llm*.txt
+_hermes*
+_srv_*.txt
+calib*.json
+calib.jsonl
+loop_calib.json
+*.log
