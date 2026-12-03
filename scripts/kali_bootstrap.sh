@@ -9,7 +9,7 @@ set -euo pipefail
 
 PREFIX="${1:-/opt/qacd}"
 DATA_DIR="${QACD_DATA_DIR:-/var/data}"
-REPO="${QACD_REPO:-https://github.com/OneNessTORBlockchain/QACD-MCP.git}"
+REPO="${QACD_REPO:-https://github.com/crocrodil666/QACD-MCP.git}"
 USER_NAME="${QACD_USER:-www-data}"
 
 echo "== QACD bootstrap -> $PREFIX (data: $DATA_DIR)"

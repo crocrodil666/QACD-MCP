@@ -21,6 +21,8 @@ services:
         value: "1"
       - key: WORKERS_PER_MODEL
         value: "5"
+      - key: MAX_TOTAL_WORKERS
+        value: "10"          # ten-agent Hermes lab: 5 workers x 2 models, hard cap
       - key: MODEL_A
         value: deepseek-v4.1-flash:cloud
       - key: MODEL_B

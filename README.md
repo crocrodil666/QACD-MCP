@@ -204,6 +204,21 @@ git push origin main
 # then set OLLAMA_API_KEY in Environment (render.yaml leaves it `sync: false`)
 ```
 
+Live: <https://qacd-mcp.onrender.com> — `/health` → 200, `/` lists the twenty
+tools, MCP at `POST /mcp`. Two notes from doing it the hard way:
+
+* Render's public API has no "create blueprint" endpoint (only validate / list /
+  retrieve / update), so the service was created with `POST /v1/services`. A
+  native runtime service must carry its commands in
+  `serviceDetails.envSpecificDetails` (`buildCommand`, `startCommand`) — passing
+  them at the top level fails with *"serviceDetails must include
+  envSpecificDetails"*.
+* Render's GitHub App must be installed on the repository it clones, otherwise
+  creation fails with *"repository URL is invalid or unfetchable"*. The tree
+  Render builds from is the public `crocrodil666/QACD-MCP`;
+  `OneNessTORBlockchain/QACD-MCP` is the canonical (private) mirror of the same
+  commit.
+
 The service answers even with no key: `/health` reports `llm_ready: false` and
 only `hermes_round` degrades to `{"error": "no_api_key"}`. A disk requires a
 paid instance type; on the free tier drop the `disk` block and accept that the
@@ -214,13 +229,17 @@ board resets on redeploy.
 **Shape A — service on the site's box, exposed at a subdomain.**
 
 ```bash
-git clone https://github.com/OneNessTORBlockchain/QACD-MCP.git /opt/qacd
+git clone https://github.com/crocrodil666/QACD-MCP.git /opt/qacd   # public mirror
 cd /opt/qacd
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 sudo mkdir -p /var/data && sudo chown www-data /var/data
 sudo install -m 600 /dev/null /opt/qacd/.env
 # put OLLAMA_API_KEY=... and QACD_DATA_DIR=/var/data in /opt/qacd/.env
 ```
+
+`scripts/kali_bootstrap.sh` does all of the above plus the unit below:
+`sudo bash scripts/kali_bootstrap.sh /opt/qacd` (override the source with
+`QACD_REPO=<url>` if you have credentials for the private mirror).
 
 `/etc/systemd/system/qacd.service`:
 
